@@ -116,6 +116,75 @@ def word_timings_hindi(master: Path, spans: list[dict]) -> list[dict]:
 # --------------------------------------------------------------------------- #
 # scenes
 # --------------------------------------------------------------------------- #
+ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
+
+CHAR_MAP = {
+    "अर्जुन": "char_arjun.png",
+    "arjun": "char_arjun.png",
+    "धनीराम": "char_dhaniram.png",
+    "dhaniram": "char_dhaniram.png",
+    "बाबूराम": "char_baburam.png",
+    "काका": "char_baburam.png",
+    "baburam": "char_baburam.png",
+    "मुखिया": "char_mukhiya_stpro.png",
+    "mukhiya": "char_mukhiya_stpro.png",
+    "विक्रम": "char_vikram_horror.png",
+    "vikram": "char_vikram_horror.png",
+    "भूत": "char_ghost_entity.png",
+    "ghost": "char_ghost_entity.png",
+}
+
+
+def find_characters_for_act(speakers: list[str], act: int) -> list[Path]:
+    """Find character sprite PNGs corresponding to speakers in this act."""
+    chars_dir = ASSETS_DIR / "characters"
+    found = []
+    seen = set()
+    for sp in speakers:
+        sp_lower = sp.lower()
+        for k, fname in CHAR_MAP.items():
+            if k in sp_lower and fname not in seen:
+                p = chars_dir / fname
+                if p.exists():
+                    found.append(p)
+                    seen.add(fname)
+
+    # Defaults per act if speaker was only Narrator
+    if not found:
+        if act == 1:
+            for fn in ["char_dhaniram.png", "char_arjun.png"]:
+                p = chars_dir / fn
+                if p.exists() and fn not in seen:
+                    found.append(p)
+                    seen.add(fn)
+        elif act in (2, 5):
+            p = chars_dir / "char_arjun.png"
+            if p.exists():
+                found.append(p)
+        elif act in (3, 4):
+            for fn in ["char_baburam.png", "char_arjun.png"]:
+                p = chars_dir / fn
+                if p.exists() and fn not in seen:
+                    found.append(p)
+                    seen.add(fn)
+    return found[:2]  # max 2 characters per scene
+
+
+def find_background_for_act(item: dict, act: int, mood: str) -> Path | None:
+    """Find high-quality painted background art plate."""
+    bg_dir = ASSETS_DIR / "backgrounds"
+    rain = bool(item.get("rain_acts") and act in item["rain_acts"]) or mood == "storm"
+    if rain and (bg_dir / "bg_rainy_street.jpg").exists():
+        return bg_dir / "bg_rainy_street.jpg"
+    if mood == "night" and (bg_dir / "bg_kali_haveli.jpg").exists():
+        return bg_dir / "bg_kali_haveli.jpg"
+    if (bg_dir / "stpro_real_stage_1080p.jpg").exists():
+        return bg_dir / "stpro_real_stage_1080p.jpg"
+    if (bg_dir / "stpro_bg_village.jpg").exists():
+        return bg_dir / "stpro_bg_village.jpg"
+    return None
+
+
 def act_timeline(spans: list[dict], duration: float) -> list[tuple[int, float, float]]:
     """Merge sequential lines into 5 act windows covering the whole master."""
     acts = sorted({int(s["act"]) for s in spans}) or [1]
@@ -155,12 +224,54 @@ def ken_burns(still: Path, dst: Path, seconds: float, w: int, h: int, fps: int, 
 
 
 def build_plate(item: dict, act: int, duration: float, w: int, h: int, fps: int,
-                work: Path, index: int) -> Path:
+                work: Path, index: int, speakers: list[str]) -> Path:
     mood = item.get("moods", {}).get(f"act_{act}") or MOOD_BY_ACT[(act - 1) % len(MOOD_BY_ACT)]
     rain = bool(item.get("rain_acts") and act in item["rain_acts"]) or mood == "storm"
-    still = artgen.hindi_scene(work / f"scene_{index}_act{act}.jpg", mood=mood, w=w, h=h,
-                               variant=act, rain=rain, lamps=act >= 3)
-    return ken_burns(still, work / f"scene_{index}_act{act}.mp4", duration, w, h, fps, direction=index)
+    dst = work / f"scene_{index}_act{act}.mp4"
+
+    bg_path = find_background_for_act(item, act, mood)
+    if not bg_path:
+        bg_path = artgen.hindi_scene(work / f"scene_{index}_act{act}_bg.jpg", mood=mood, w=w, h=h,
+                                     variant=act, rain=rain, lamps=act >= 3)
+
+    chars = find_characters_for_act(speakers, act)
+
+    # If characters are available, composite them with 60fps breathing animation
+    if chars:
+        inputs = ["-loop", "1", "-t", f"{duration:.3f}", "-i", str(bg_path)]
+        for ch in chars:
+            inputs.extend(["-loop", "1", "-t", f"{duration:.3f}", "-i", str(ch)])
+
+        if len(chars) == 1:
+            fc = (
+                "[0:v]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080[bg]; "
+                "[1:v]scale=-1:750[char1]; "
+                "[bg][char1]overlay=x='W-w-180':y='H-h+10+6*sin(2*PI*t/1.2)'[outv]"
+            )
+        else:
+            fc = (
+                "[0:v]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080[bg]; "
+                "[1:v]scale=-1:750[char1]; "
+                "[2:v]scale=-1:750[char2]; "
+                "[bg][char1]overlay=x=160:y='H-h+10+6*cos(2*PI*t/1.3)'[s1]; "
+                "[s1][char2]overlay=x='W-w-160':y='H-h+10+6*sin(2*PI*t/1.2)'[outv]"
+            )
+
+        cmd = inputs + [
+            "-filter_complex", fc,
+            "-map", "[outv]",
+            "-r", str(fps),
+            "-c:v", "libx264",
+            "-pix_fmt", "yuv420p",
+            "-an",
+            *C.encode_args(20),
+            str(dst)
+        ]
+        C.ffmpeg(*cmd)
+        return dst
+
+    # Fallback to pure Ken Burns background if no character sprite exists
+    return ken_burns(bg_path, dst, duration, w, h, fps, direction=index)
 
 
 # --------------------------------------------------------------------------- #
@@ -235,9 +346,11 @@ def render(item: dict, out_override: str | None, keep_temp: bool) -> dict:
     timeline = act_timeline(spans, duration)
     plates = []
     for i, (act, start, end) in enumerate(timeline):
-        plate = build_plate(item, act, end - start, w, h, fps, work, i)
+        act_lines = [s for s in spans if int(s["act"]) == act]
+        speakers = [s["speaker"] for s in act_lines]
+        plate = build_plate(item, act, end - start, w, h, fps, work, i, speakers)
         plates.append(plate)
-        C.log(f"scene {i + 1}/{len(timeline)} act {act} {start:.2f}-{end:.2f}s")
+        C.log(f"scene {i + 1}/{len(timeline)} act {act} {start:.2f}-{end:.2f}s speakers={speakers}")
 
     silent = C.concat_videos(plates, work / "plate.mp4", reencode=True)
 
