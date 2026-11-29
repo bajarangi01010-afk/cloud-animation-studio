@@ -299,6 +299,7 @@ def render(item: dict, out_override: str | None, keep_temp: bool) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Hindi Kahani 2D cloud renderer")
     ap.add_argument("--item-id", default=None)
+    ap.add_argument("--seconds", type=int, default=None, help="Target duration (optional)")
     ap.add_argument("--out", default=None)
     ap.add_argument("--keep-temp", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
