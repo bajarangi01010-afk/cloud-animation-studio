@@ -1,0 +1,56 @@
+[
+  {
+    "id": "bb_box_4_4_4_4",
+    "title": "Box Breathing 4-4-4-4 for Instant Calm",
+    "technique": "Box Breathing",
+    "mood": "calm",
+    "seconds": 60,
+    "tint": [168, 232, 255],
+    "phases": [
+      { "label": "Breathe In", "seconds": 4, "kind": "in" },
+      { "label": "Hold", "seconds": 4, "kind": "hold" },
+      { "label": "Breathe Out", "seconds": 4, "kind": "out" },
+      { "label": "Hold", "seconds": 4, "kind": "hold" }
+    ],
+    "intro": "Welcome. This is box breathing, the technique used by athletes and pilots to reset the nervous system in under a minute. Sit tall, and let your shoulders drop.",
+    "cue": "Follow the glow. It grows as you breathe in, holds steady, and softens as you breathe out.",
+    "outro": "That is one full round. Your heart rate is already settling. Stay for a few more rounds, or carry this calm into your day.",
+    "yt_title": "Box Breathing 4-4-4-4 | 60 Seconds to Calm Your Nervous System",
+    "scheduled_ist": "06:00"
+  },
+  {
+    "id": "bb_478_sleep",
+    "title": "4-7-8 Breathing Before Sleep",
+    "technique": "4-7-8 Breathing",
+    "mood": "night",
+    "seconds": 75,
+    "tint": [176, 198, 255],
+    "phases": [
+      { "label": "Breathe In", "seconds": 4, "kind": "in" },
+      { "label": "Hold", "seconds": 7, "kind": "hold" },
+      { "label": "Breathe Out", "seconds": 8, "kind": "out" }
+    ],
+    "intro": "Lie down if you can. This is the four, seven, eight breath, a natural tranquiliser for the nervous system.",
+    "cue": "Inhale through the nose for four. Hold for seven. Exhale slowly through the mouth for eight.",
+    "outro": "Let the exhale be longer than the inhale. That long exhale is the signal that tells your body it is safe to sleep.",
+    "yt_title": "4-7-8 Breathing for Deep Sleep | Fall Asleep in Minutes",
+    "scheduled_ist": "18:30"
+  },
+  {
+    "id": "bb_coherent_55",
+    "title": "Coherent Breathing at 5.5 Breaths per Minute",
+    "technique": "Coherent Breathing",
+    "mood": "forest",
+    "seconds": 90,
+    "tint": [186, 246, 214],
+    "phases": [
+      { "label": "Breathe In", "seconds": 5.5, "kind": "in" },
+      { "label": "Breathe Out", "seconds": 5.5, "kind": "out" }
+    ],
+    "intro": "Coherent breathing means five and a half breaths per minute, the rhythm where heart rate variability peaks and the mind quiets.",
+    "cue": "No holds here. Just a smooth, even wave in and out, like tide on a shore.",
+    "outro": "Notice the stillness underneath the breath. That stillness is always available to you.",
+    "yt_title": "Coherent Breathing 5.5 | The Rhythm That Calms Anxiety Fast",
+    "scheduled_ist": "06:00"
+  }
+]

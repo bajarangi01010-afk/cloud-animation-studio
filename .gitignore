@@ -1,0 +1,47 @@
+# ---- CREDENTIALS: never commit ----
+secrets/
+*secret*.json
+*secrets*.json
+*token*.json
+client_secret*.json
+.env
+.env.*
+!.env.example
+
+# ---- Heavy media outputs (regenerated in the cloud) ----
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.flac
+out/
+renders/
+frames/
+*.ass
+*.srt
+
+# ---- Model weights / caches ----
+*.onnx
+*.pt
+*.bin
+models/
+.cache/
+~/.cache/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

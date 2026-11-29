@@ -1,0 +1,62 @@
+{
+  "$comment": "Single source of truth for all 3 channels. Paths are repo-relative. Everything here is rendered in the CLOUD (Colab T4 or GitHub Actions), never on the laptop.",
+  "timezone": "Asia/Kolkata",
+  "default_privacy": "private",
+  "upload_window_ist": ["06:00", "18:30"],
+  "channels": {
+    "BREATHBODY": {
+      "handle": "@Breathbody-n5o",
+      "channel_id": "UCdHL5PM4KclO9kQnExpU6ow",
+      "pipeline": "pipelines/breathbody_cloud.py",
+      "queue": "queues/breathbody_queue.json",
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "duration_target": 60,
+      "voice": { "engine": "kokoro", "name": "af_heart", "speed": 0.85 },
+      "music": { "kind": "pad_432hz", "gain_db": -20 },
+      "caption_style": "calm_soft",
+      "tags": ["breathwork", "pranayama", "meditation", "anxiety relief", "calm", "wellness", "mindfulness"],
+      "made_for_kids": false,
+      "category_id": "22"
+    },
+    "GTA6": {
+      "handle": "@GTA6ClipsDaily-q1w",
+      "channel_id": "",
+      "pipeline": "pipelines/gta6_cloud.py",
+      "queue": "queues/gta6_queue.json",
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "duration_target": 45,
+      "voice": { "engine": "edge", "name": "en-US-GuyNeural", "rate": "+12%" },
+      "music": { "kind": "synthwave", "gain_db": -22 },
+      "caption_style": "neon_pop",
+      "tags": ["GTA6", "GTA 6", "GTA6 news", "Vice City", "Rockstar", "Shorts", "gaming"],
+      "made_for_kids": false,
+      "category_id": "20"
+    },
+    "HINDI_KAHANI": {
+      "handle": "Hindi Kahaniyan",
+      "channel_id": "",
+      "pipeline": "pipelines/hindi_kahani_cloud.py",
+      "queue": "queues/hindi_kahani_queue.json",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "duration_target": 180,
+      "voices": {
+        "narrator": { "engine": "edge", "name": "hi-IN-SwaraNeural", "rate": "+8%" },
+        "hero_young": { "engine": "edge", "name": "hi-IN-MadhurNeural", "rate": "+15%", "pitch": "+3Hz" },
+        "elder_mentor": { "engine": "edge", "name": "hi-IN-MadhurNeural", "rate": "+2%", "pitch": "-18Hz" },
+        "mother_emotional": { "engine": "edge", "name": "hi-IN-SwaraNeural", "rate": "-4%", "pitch": "-6Hz" },
+        "arrogant_relative": { "engine": "edge", "name": "hi-IN-SwaraNeural", "rate": "+14%", "pitch": "+10Hz" }
+      },
+      "music": { "kind": "flute_monsoon", "gain_db": -24 },
+      "caption_style": "hindi_story",
+      "tags": ["Hindi Kahani", "moral stories", "hindi cartoon", "kahaniyan", "story in hindi", "emotional story"],
+      "made_for_kids": false,
+      "category_id": "24"
+    }
+  }
+}

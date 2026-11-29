@@ -1,0 +1,18 @@
+# Cloud rendering + upload dependencies for Colab T4 and GitHub Actions.
+# ffmpeg is provided by the OS package manager, not pip.
+
+Pillow>=10.2.0
+numpy>=1.26,<3
+scipy>=1.11
+requests>=2.31
+edge-tts>=6.1.9
+faster-whisper>=1.0.3
+yt-dlp>=2024.4.9
+google-api-python-client>=2.120.0
+google-auth>=2.28.0
+google-auth-oauthlib>=1.2.0
+google-auth-httplib2>=0.2.0
+
+# Optional (openai-whisper is a heavy torch install; faster-whisper above covers
+# the same large-v3 model on T4). Uncomment only if you specifically want it:
+# openai-whisper>=20231117

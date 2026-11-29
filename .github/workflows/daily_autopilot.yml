@@ -1,0 +1,133 @@
+name: daily-autopilot
+
+# Renders + privately uploads all three channels on GitHub's cloud runners,
+# so nothing heavy ever runs on the local 8 GB laptop.
+# 06:00 IST = 00:30 UTC   |   18:00 IST = 12:30 UTC
+
+on:
+  schedule:
+    - cron: "30 0 * * *"
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Which channel to produce"
+        required: true
+        default: "ALL"
+        type: choice
+        options: ["ALL", "BREATHBODY", "GTA6", "HINDI_KAHANI"]
+      seconds:
+        description: "Override duration in seconds (leave empty for channel default)"
+        required: false
+        default: ""
+      publish_at:
+        description: "Optional IST schedule slot, e.g. 2026-12-01 06:00 (leave empty = stay private)"
+        required: false
+        default: ""
+
+concurrency:
+  group: autopilot-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', github.event.inputs.channel) || '["BREATHBODY","GTA6","HINDI_KAHANI"]') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install ffmpeg + Devanagari fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-devanagari fonts-dejavu-core
+          ffmpeg -hide_banner -version | head -1
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Write YouTube credentials from GitHub Secrets
+        env:
+          CS: ${{ secrets.YOUTUBE_CLIENT_SECRETS }}
+          TK: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          CS_BB: ${{ secrets.YOUTUBE_CLIENT_SECRETS_BREATHBODY }}
+          TK_BB: ${{ secrets.YOUTUBE_TOKEN_JSON_BREATHBODY }}
+          CS_GTA: ${{ secrets.YOUTUBE_CLIENT_SECRETS_GTA6 }}
+          TK_GTA: ${{ secrets.YOUTUBE_TOKEN_JSON_GTA6 }}
+          CS_HI: ${{ secrets.YOUTUBE_CLIENT_SECRETS_HINDI_KAHANI }}
+          TK_HI: ${{ secrets.YOUTUBE_TOKEN_JSON_HINDI_KAHANI }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/yt"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          out = Path(os.environ["RUNNER_TEMP"]) / "yt"
+          ch = os.environ.get("MATRIX_CHANNEL", "")
+          pairs = {
+              "client_secrets.json": ["YOUTUBE_CLIENT_SECRETS_" + ch, "YOUTUBE_CLIENT_SECRETS"],
+              "token.json": ["YOUTUBE_TOKEN_JSON_" + ch, "YOUTUBE_TOKEN_JSON"],
+          }
+          for fname, keys in pairs.items():
+              for key in keys:
+                  raw = (os.environ.get(key) or "").strip()
+                  if raw.startswith("{"):
+                      (out / fname).write_text(raw, encoding="utf-8")
+                      print(f"wrote {fname} from {key}")
+                      break
+          # also export as env for the uploader
+          for fname, env_name in (("client_secrets.json", "YOUTUBE_CLIENT_SECRETS_PATH"),
+                                  ("token.json", "YOUTUBE_TOKEN_PATH")):
+              p = out / fname
+              if p.exists():
+                  with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as fh:
+                      fh.write(f"{env_name}={p}\n")
+          PY
+        env:
+          MATRIX_CHANNEL: ${{ matrix.channel }}
+
+      - name: Render ${{ matrix.channel }}
+        env:
+          WHISPER_MODEL: base
+          WHISPER_DEVICE: cpu
+          STUDIO_OUT: out
+        run: |
+          if [ -n "${{ github.event.inputs.seconds }}" ]; then
+            SECS="--seconds ${{ github.event.inputs.seconds }}"
+          else
+            SECS=""
+          fi
+          python run_all.py --channel "${{ matrix.channel }}" \
+            --publish-at "${{ github.event.inputs.publish_at }}" $SECS
+
+      - name: Upload rendered video as workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.channel }}-${{ github.run_number }}
+          path: out/*.mp4
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Persist duplicate-prevention history
+        if: always()
+        run: |
+          git config user.name "cloud-autopilot"
+          git config user.email "autopilot@users.noreply.github.com"
+          git add uploader/history || true
+          if ! git diff --cached --quiet; then
+            git commit -m "autopilot: upload history for ${{ matrix.channel }} [skip ci]"
+            git push
+          fi

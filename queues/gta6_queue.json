@@ -1,0 +1,53 @@
+[
+  {
+    "id": "gta6_vice_city_map",
+    "title": "Vice City map size just leaked",
+    "variant": 0,
+    "seconds": 40,
+    "hook": "The GTA 6 map might be bigger than everything Rockstar has ever built.",
+    "beats": [
+      "Community cartographers lined up the leaked coordinates against Vice City's real geography, and the numbers do not look small.",
+      "Three major islands, a swamp corridor in the middle, and a highway loop that takes minutes to drive at full speed.",
+      "Rockstar has still not confirmed a release date, but the map data keeps showing up in build files.",
+      "If this holds, Vice City is not a city. It is a state."
+    ],
+    "outro": "Follow for daily GTA 6 intel before it hits the main feed.",
+    "hud_title": "GTA 6 // MAP INTEL",
+    "tags": ["GTA6 map", "Vice City map", "GTA 6 leak"],
+    "scheduled_ist": "18:30"
+  },
+  {
+    "id": "gta6_lucia_heist",
+    "title": "Lucia's heist mechanic explained",
+    "variant": 1,
+    "seconds": 42,
+    "hook": "Lucia might be the first GTA protagonist who can run a crew before the story even starts.",
+    "beats": [
+      "The second trailer shows her scouting, not just shooting: casing a storefront, marking exits, timing the guard patrol.",
+      "That points to a planning layer borrowed from heists, available from the very first hours of the game.",
+      "Pair that with Jason as a second playable lead, and co-op style robberies become the core loop.",
+      "Rockstar has been quietly hiring for exactly this kind of systemic mission design."
+    ],
+    "outro": "Drop a comment with the heist you want to run first.",
+    "hud_title": "GTA 6 // LUCIA FILES",
+    "tags": ["GTA6 Lucia", "GTA 6 heist", "GTA 6 gameplay"],
+    "scheduled_ist": "06:00"
+  },
+  {
+    "id": "gta6_radio_stations",
+    "title": "Every confirmed Vice City radio leak",
+    "variant": 2,
+    "seconds": 38,
+    "hook": "Vice City radio is coming back, and the station list is already leaking.",
+    "beats": [
+      "Datamined strings point to a synthwave station, a Latin reggaeton channel, and a returning talk radio host.",
+      "One station reportedly reacts to what you do in the world, switching tracks when a chase starts.",
+      "Rockstar licensed more music for this game than any previous title, according to filings.",
+      "The soundtrack alone could be the reason people stay in the car."
+    ],
+    "outro": "Which station are you locking first? Tell me below.",
+    "hud_title": "GTA 6 // RADIO LEAKS",
+    "tags": ["GTA6 radio", "Vice City soundtrack", "GTA 6 music"],
+    "scheduled_ist": "18:30"
+  }
+]

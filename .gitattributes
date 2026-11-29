@@ -1,0 +1,4 @@
+# keep LF everywhere so GitHub Actions bash + python heredocs stay valid
+* text=auto eol=lf
+*.png binary
+*.jpg binary
